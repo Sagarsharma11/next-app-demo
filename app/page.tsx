@@ -1,65 +1,186 @@
-import Image from "next/image";
+"use client";
+import { FieldConfig, FormField } from "@/components/FormField";
+import { useState } from "react";
 
 export default function Home() {
+  const fieldConfigs: FieldConfig[] = [
+    {
+      name: "name",
+      label: "Name",
+      type: "text",
+      required: true,
+      minLength: 2,
+      maxLength: 50,
+      placeholder: "Enter your name",
+    },
+    {
+      name: "age",
+      label: "Age",
+      type: "number",
+      required: true,
+      min: 1,
+      max: 120,
+      placeholder: "Enter your age",
+    },
+    {
+      name: "email",
+      label: "Email",
+      type: "email",
+      required: true,
+      placeholder: "you@example.com",
+    },
+    {
+      name: "phone",
+      label: "Phone number",
+      type: "tel",
+      required: false,
+      minLength: 10,
+      maxLength: 10,
+      placeholder: "+91 98765 43210",
+    },
+  ];
+
+  const [values, setValues] = useState<Record<string, string>>({
+    name: "",
+    age: "",
+    email: "",
+    phone: "",
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const handleChange = (name: string, value: string) => {
+    setValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  const hanldeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const newErrors: Record<string, string> = {};
+
+    fieldConfigs.forEach((field) => {
+      const value = values[field.name].trim();
+
+      if (field.required && !value) {
+        newErrors[field.name] = `${field.label} is required.`;
+        return;
+      }
+
+      if (field.minLength && value.length < field.minLength) {
+        newErrors[field.name] =
+          `${field.label} must be at least ${field.minLength} characters.`;
+        return;
+      }
+
+      if (field.maxLength && value.length > field.maxLength) {
+        newErrors[field.name] =
+          `${field.label} must be at most ${field.maxLength} characters.`;
+        return;
+      }
+
+      if (field.type === "number") {
+        const numValue = Number(value);
+        if (isNaN(numValue)) {
+          newErrors[field.name] = `${field.label} must be a number.`;
+          return;
+        }
+        if (field.min !== undefined && numValue < field.min) {
+          newErrors[field.name] =
+            `${field.label} must be at least ${field.min}.`;
+          return;
+        }
+        if (field.max !== undefined && numValue > field.max) {
+          newErrors[field.name] =
+            `${field.label} must be at most ${field.max}.`;
+          return;
+        }
+      }
+
+      if (field.type === "email" && value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          newErrors[field.name] =
+            `${field.label} must be a valid email address.`;
+          return;
+        }
+      }
+
+      if (field.type === "tel" && value) {
+        const phoneRegex = /^\d{10}$/;
+        if (!phoneRegex.test(value)) {
+          newErrors[field.name] =
+            `${field.label} must be a valid 10-digit phone number.`;
+          return;
+        }
+      }
+    });
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      setSubmitted(true);
+      alert("Form submitted successfully!");
+    }
+  };
+
+  const clearFormData = () => {
+    setValues({
+      name: "",
+      age: "",
+      email: "",
+      phone: "",
+    });
+    setErrors({});
+    setSubmitted(false);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <main className="flex min-h-screen items-center justify-center  p-24">
+      <div className="flex ">
+        <div className="border p-5 rounded w-[30rem] flex flex-col gap-5">
+          <form onSubmit={hanldeSubmit}>
+            {fieldConfigs.map((config) => (
+              <FormField
+                key={config.name}
+                config={config}
+                value={values[config.name]}
+                error={errors[config.name]}
+                onChange={handleChange}
+              />
+            ))}
+            <input
+              className="btn border-t-cyan-600 bg-blue-400 text-white px-2 py-1 rounded"
+              type="submit"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </form>
+          <button onClick={clearFormData} className="btn border-t-gray-600 bg-gray-400 text-white px-2 py-1 rounded">
+            clear
+          </button>
         </div>
-      </main>
-    </div>
+        <div className="border p-5 rounded w-[30rem] flex flex-col gap-2 ml-10">
+          {submitted &&
+            Object.values(values).every((value) => value.trim() !== "") &&
+            Object.values(errors).every((error) => error === "") && (
+              <>
+                <h2 className="text-lg font-medium mb-4">Form Values:</h2>
+
+                {Object.entries(values).map(([key, value]) => (
+                  <p key={key}>
+                    <strong>{key}:</strong> {value}
+                  </p>
+                ))}
+              </>
+            )}
+        </div>
+      </div>
+    </main>
   );
 }
