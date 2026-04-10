@@ -34,7 +34,7 @@ export function FormField({ config, value, error, onChange }: FormFieldProps) {
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(name, e.target.value)}
-        className={`border rounded-md px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-400
+        className={`border rounded-md px-3 py-2 text-sm outline-none
           ${error ? "border-red-500" : "border-gray-300"}`}
       />
 

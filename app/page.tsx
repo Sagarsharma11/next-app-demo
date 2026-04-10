@@ -50,6 +50,8 @@ export default function Home() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleChange = (name: string, value: string) => {
+
+    setSubmitted(false);
     setValues((prev) => ({
       ...prev,
       [name]: value,
@@ -105,8 +107,18 @@ export default function Home() {
       }
 
       if (field.type === "email" && value) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(value)) {
+        const hasAt = value.includes("@");
+        const parts = value.split("@");
+
+        if (!hasAt || parts.length !== 2) {
+          newErrors[field.name] =
+            `${field.label} must be a valid email address.`;
+          return;
+        }
+
+        const [local, domain] = parts;
+
+        if (!local || !domain || !domain.includes(".")) {
           newErrors[field.name] =
             `${field.label} must be a valid email address.`;
           return;
@@ -114,8 +126,11 @@ export default function Home() {
       }
 
       if (field.type === "tel" && value) {
-        const phoneRegex = /^\d{10}$/;
-        if (!phoneRegex.test(value)) {
+        const isAllDigits = [...value].every(
+          (char) => char >= "0" && char <= "9",
+        );
+
+        if (!isAllDigits || value.length !== 10) {
           newErrors[field.name] =
             `${field.label} must be a valid 10-digit phone number.`;
           return;
@@ -161,7 +176,10 @@ export default function Home() {
               type="submit"
             />
           </form>
-          <button onClick={clearFormData} className="btn border-t-gray-600 bg-gray-400 text-white px-2 py-1 rounded">
+          <button
+            onClick={clearFormData}
+            className="btn border-t-gray-600 bg-gray-400 text-white px-2 py-1 rounded"
+          >
             clear
           </button>
         </div>
